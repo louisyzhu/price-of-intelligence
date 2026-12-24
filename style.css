@@ -66,3 +66,5 @@ main>section:last-child{margin-bottom:96px}
 }
 @media (max-width:520px){.stat b{font-size:49px}.step span{flex:1;min-width:0}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.nb{white-space:nowrap}
+p,li,dd,figcaption,caption{text-wrap:pretty}

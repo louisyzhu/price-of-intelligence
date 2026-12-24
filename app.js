@@ -66,7 +66,7 @@ function show(m) {
   svg.querySelector('.end').innerHTML = !m ? '' : T(xl, ya + 7, a.toFixed(0), { size: fs + 6, fill: NAVY, w: 680 }) + T(xl, yb + 7, b.toFixed(0), { size: fs + 6, fill: AMBERT, w: 680 }) +
     (m === LAST && !small ? T(xl + 36, ya + 1, 'follows each', { size: fs - 1, fill: NAVY }) + T(xl + 36, ya + 19, 'posted price', { size: fs - 1, fill: NAVY }) + T(xl + 36, yb + 1, 'holds capability', { size: fs - 1, fill: AMBERT }) + T(xl + 36, yb + 19, 'fixed', { size: fs - 1, fill: AMBERT }) : '');
   const line = m === 0 ? 'January 2025. Both indices start at 100.' : `${nice(m)}. ${ENTER[m] ? ENTER[m] + ' enter. ' : ''}At fixed capability the index stands at ${b.toFixed(0)}. Following each posted price it stands at ${a.toFixed(0)}.`;
-  $('#monthline').textContent = line; slider.value = m; slider.setAttribute('aria-valuetext', nice(m)); svg.setAttribute('aria-label', 'Two price indices, January 2025 to July 2026. ' + line);
+  $('#monthline').innerHTML = line.replace(/[\w.]+-[\w.]+/g, '<span class="nb">$&</span>'); slider.value = m; slider.setAttribute('aria-valuetext', nice(m)); svg.setAttribute('aria-label', 'Two price indices, January 2025 to July 2026. ' + line);
 }
 slider.addEventListener('input', () => { clearInterval(playing); show(+slider.value); });
 let playing = 0;
@@ -76,23 +76,23 @@ const EST = [['All ten anchor benchmarks', [['Plausible values, pre-specified', 
              ['Six flagged anchors removed', [['Plausible values', .34, -.17, .79], ['Regression calibration', .35, -.001, .71], ['Point estimate', .38, .04, .72]]]];
 function forest() {
   const svg = $('#forest'), W = svg.clientWidth, small = W < 560, fs = small ? 14.5 : 16, x0 = small ? 8 : 256, x1 = W - (small ? 8 : 204), pc = r => 100 * (Math.exp(-r) - 1);
-  const x = v => x0 + (x1 - x0) * (v + 75) / 100; // from -75% to +25%
-  let y = 8, s = '', body = '';
-  const top = y;
+  const x = v => x0 + (x1 - x0) * (v + 75) / 100, TICKS = [-75, -50, -25, 0, 25]; // from -75% to +25%
+  const rules = (a, b) => TICKS.map(v => L(x(v), a, x(v), b, v ? LINE : INK, v ? 1 : 1.5)).join('') + `<line x1="${x(pc(.07))}" x2="${x(pc(.07))}" y1="${a}" y2="${b}" stroke="${NAVY}" stroke-width="3"/>`;
+  const top = 8; let y = top, s = '', body = '';
   for (const [h, rows] of EST) {
-    y += small ? 26 : 28; body += T(small ? 0 : 0, y, h, { size: fs, fill: INK, w: 660 }); y += small ? 6 : 8;
+    y += small ? 26 : 28; body += T(0, y, h, { size: fs, fill: INK, w: 660 }); y += small ? 6 : 8;
     for (const [name, r, lo, hi] of rows) {
-      const lab = `${signed(Math.round(pc(r)))}`, iv = `${signed(Math.round(pc(hi)))} to ${signed(Math.round(pc(lo)))}`;
-      if (small) { y += 22; body += `<g paint-order="stroke" stroke="#fff" stroke-width="7" stroke-linejoin="round">${T(0, y, name.replace(', pre-specified', ''), { size: fs }) + T(W, y, `${lab} (${iv})`, { size: fs - .5, at: 'end', fill: INK })}</g>`; y += 18; }
+      const lab = signed(Math.round(pc(r))), iv = `${signed(Math.round(pc(hi)))} to ${signed(Math.round(pc(lo)))}`;
+      // on a narrow screen the words sit above each interval, and the reference lines keep to its strip
+      if (small) { y += 23; body += T(0, y, name.replace(', pre-specified', ''), { size: fs }) + T(W, y, `${lab} (${iv})`, { size: fs - .5, at: 'end', fill: INK }); y += 21; s += rules(y - 12, y + 12); }
       else { y += 29; body += T(0, y + 5, name, { size: fs }) + T(x1 + 16, y + 5, `<tspan font-weight="680" fill="${INK}">${lab}</tspan> (${iv})`, { size: fs }); }
       const main = /pre-spec/.test(name); body += `<line x1="${x(pc(hi))}" x2="${x(pc(lo))}" y1="${y}" y2="${y}" stroke="${AMBERT}" stroke-width="2.5"/><circle cx="${x(pc(r))}" cy="${y}" r="${main ? 8 : 6}" fill="${main ? AMBERT : AMBER}"/>`;
-      if (small) y += 6;
+      if (small) y += 12;
     }
-    y += small ? 16 : 26;
+    y += small ? 14 : 26;
   }
-  y += 12;
-  for (const v of [-75, -50, -25, 0, 25]) s += L(x(v), top, x(v), y, v ? LINE : INK, v ? 1 : 1.5) + T(x(v), y + 22, signed(v), { size: fs - 1, at: small && v === -75 ? 'start' : small && v === 25 ? 'end' : 'middle' });
-  s += `<line x1="${x(pc(.07))}" x2="${x(pc(.07))}" y1="${top}" y2="${y}" stroke="${NAVY}" stroke-width="3"/>`;
+  y += small ? -14 : 12; if (!small) s += rules(top, y);
+  for (const v of TICKS) s += T(x(v), y + 22, signed(v), { size: fs - 1, at: small && v === -75 ? 'start' : small && v === 25 ? 'end' : 'middle' });
   svg.setAttribute('viewBox', `0 0 ${W} ${y + 32}`); svg.innerHTML = s + body;
 }
 
