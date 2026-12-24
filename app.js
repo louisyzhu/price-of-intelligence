@@ -44,12 +44,12 @@ const ENTER = { 1: 'DeepSeek-R1 and o3-mini', 4: 'GPT-4.1 nano and mini', 8: 'GP
 const LOW = 100 * Math.exp(-.11 * 1.5), HIGH = 100 * Math.exp(-.89 * 1.5); // interval of the annual rate, Table 1, over eighteen months
 const slider = $('#month'); let G;
 function frame() {
-  const svg = $('#chart'), W = svg.clientWidth, small = W < 560, fs = small ? 14.5 : 16, x0 = 40, x1 = W - (small ? 92 : 178), top = 14, H0 = small ? 280 : 360;
+  const svg = $('#chart'), W = svg.clientWidth, small = W < 560, fs = small ? 14.5 : 16, x0 = 40, x1 = W - (small ? 92 : 178), top = 20, H0 = small ? 280 : 360;
   const x = m => x0 + (x1 - x0) * m / LAST, y = v => top + H0 * (1 - v / 100);
   let s = '';
   for (const v of [0, 25, 50, 75, 100]) s += L(x0, y(v), x1, y(v), v ? LINE : INK, v ? 1 : 1.5) + T(x0 - 8, y(v) + 5, v, { size: fs - 1, at: 'end' });
   for (const [m, t] of small ? [[0, 'Jan 2025'], [12, 'Jan 2026']] : [[0, 'Jan 2025'], [6, 'Jul'], [12, 'Jan 2026'], [18, 'Jul']]) s += L(x(m), y(0), x(m), y(0) + 6, INK, 1.5) + T(x(m), y(0) + 25, t, { size: fs - 1, at: m ? 'middle' : 'start' });
-  s += `<path class="lt" fill="none" stroke="${NAVY}" stroke-width="4" stroke-linejoin="round"/><path class="ls" fill="none" stroke="${AMBER}" stroke-width="4" stroke-linejoin="round"/><line class="now" stroke="${INK}" stroke-width="1" y1="${y(100)}" y2="${y(0)}"/>`;
+  s += `<path class="lt" fill="none" stroke="${NAVY}" stroke-width="4" stroke-linejoin="round"/><path class="ls" fill="none" stroke="${AMBER}" stroke-width="4" stroke-linejoin="round"/><line class="now" stroke="${INK}" stroke-width="1"/><circle class="from" cx="${x0}" cy="${y(100)}" r="4.5" fill="${AMBER}" stroke="${NAVY}" stroke-width="2.5"/>`;
   Object.entries(ENTER).forEach(([m, who], i) => { const yy = y(28) + 26 * i; s += `<g class="en" data-m="${m}">` + [[x(m), y(same[m])], [x0 + 24, yy - 5]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="10.5" fill="${AMBERT}"/>` + T(a, b + 5, i + 1, { size: 14, fill: '#fff', at: 'middle', w: 680 })).join('') + `<g paint-order="stroke" stroke="#fff" stroke-width="6">${T(x0 + 42, yy, small ? who : `${nice(m)}, ${who} enter`, { size: fs - 1, fill: INK })}</g>` + '</g>'; });
   const xw = x1 + 10; s += `<path class="ci" d="M${xw} ${y(LOW)}V${y(HIGH)}M${xw - 5} ${y(LOW)}h10M${xw - 5} ${y(HIGH)}h10" stroke="${AMBERT}" stroke-width="2" fill="none"/>`;
   s += '<g class="end"></g>';
@@ -58,11 +58,12 @@ function frame() {
 function show(m) {
   const svg = $('#chart'), { x, y, x1, small, fs } = G, path = a => 'M' + a.slice(0, m + 1).map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
   svg.querySelector('.lt').setAttribute('d', path(tags)); svg.querySelector('.ls').setAttribute('d', path(same));
-  svg.querySelector('.now').setAttribute('x1', x(m)); svg.querySelector('.now').setAttribute('x2', x(m)); svg.querySelector('.now').style.display = m && m < LAST ? '' : 'none';
+  const now = svg.querySelector('.now'); Object.entries({ x1: x(m), x2: x(m), y1: y(tags[m]), y2: y(same[m]) }).forEach(([k, v]) => now.setAttribute(k, v)); now.style.display = m && m < LAST ? '' : 'none';
+  svg.querySelector('.from').style.display = m ? 'none' : '';
   svg.querySelector('.ci').style.display = m === LAST ? '' : 'none';
   svg.querySelectorAll('.en').forEach(g => g.style.opacity = +g.dataset.m <= m ? 1 : .15);
-  const a = tags[m], b = same[m], xl = x(m) + (m === LAST ? 24 : 12); let ya = y(a), yb = y(b); if (yb - ya < 26) { ya -= (26 - yb + ya) / 2 - 6; yb = ya + 26; }
-  svg.querySelector('.end').innerHTML = T(xl, ya + 7, a.toFixed(0), { size: fs + 6, fill: NAVY, w: 680 }) + T(xl, yb + 7, b.toFixed(0), { size: fs + 6, fill: AMBERT, w: 680 }) +
+  const a = tags[m], b = same[m], xl = x(m) + (m === LAST ? 24 : ENTER[m] ? 18 : 12); let ya = y(a), yb = y(b); if (yb - ya < 26) { ya -= (26 - yb + ya) / 2 - 6; yb = ya + 26; }
+  svg.querySelector('.end').innerHTML = !m ? '' : T(xl, ya + 7, a.toFixed(0), { size: fs + 6, fill: NAVY, w: 680 }) + T(xl, yb + 7, b.toFixed(0), { size: fs + 6, fill: AMBERT, w: 680 }) +
     (m === LAST && !small ? T(xl + 36, ya + 1, 'follows each', { size: fs - 1, fill: NAVY }) + T(xl + 36, ya + 19, 'posted price', { size: fs - 1, fill: NAVY }) + T(xl + 36, yb + 1, 'holds capability', { size: fs - 1, fill: AMBERT }) + T(xl + 36, yb + 19, 'fixed', { size: fs - 1, fill: AMBERT }) : '');
   const line = m === 0 ? 'January 2025. Both indices start at 100.' : `${nice(m)}. ${ENTER[m] ? ENTER[m] + ' enter. ' : ''}At fixed capability the index stands at ${b.toFixed(0)}. Following each posted price it stands at ${a.toFixed(0)}.`;
   $('#monthline').textContent = line; slider.value = m; slider.setAttribute('aria-valuetext', nice(m)); svg.setAttribute('aria-label', 'Two price indices, January 2025 to July 2026. ' + line);
