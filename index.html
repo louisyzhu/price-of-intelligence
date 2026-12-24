@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Price of Intelligence: A Quality-Adjusted Price Index for AI Services</title>
+<meta name="description" content="An index that follows each AI model's posted price falls by 7% a year. An index that holds capability fixed falls by about 40%, with a 95% interval from 10% to 59%. Paper by Louis Yiven Zhu, University of Oxford.">
+<link rel="canonical" href="https://louisyzhu.github.io/price-of-intelligence/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Price of Intelligence: A Quality-Adjusted Price Index for AI Services">
+<meta property="og:description" content="An index that follows each AI model's posted price falls by 7% a year. An index that holds capability fixed falls by about 40%.">
+<meta property="og:url" content="https://louisyzhu.github.io/price-of-intelligence/">
+<meta property="og:image" content="https://louisyzhu.github.io/price-of-intelligence/media/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <h1>The Price of Intelligence</h1>
+  <p class="sub">A Quality-Adjusted Price Index for AI Services</p>
+  <p class="who"><a href="https://louisyzhu.github.io/">Louis Yiven Zhu</a><br>Oxford Internet Institute, University of Oxford<br>November 2026</p>
+  <nav aria-label="Paper links">
+    <a href="https://arxiv.org/abs/2608.29843">Paper</a>
+    <a href="https://doi.org/10.5281/zenodo.22177190">Data and code</a>
+    <a href="#cite">Cite</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="finding" aria-label="Main finding">
+  <p class="lead">How fast AI prices fall depends on how an index treats quality. We collected 21,024 posted prices, placed the models on a capability scale built from 4,605 benchmark scores, and compare two ways of measuring between January 2025 and July 2026.</p>
+  <div class="stat n"><b>&minus;7%</b><p>a year when the index follows each model&rsquo;s posted price</p></div>
+  <div class="stat a"><b>&minus;40%</b><p>a year when the index holds capability fixed<span>95% interval &minus;10% to &minus;59%</span></p></div>
+</section>
+
+<section aria-labelledby="h1">
+  <h2 id="h1">Why the two measures part</h2>
+  <div class="body">
+    <p>A matched-model index compares each model with itself a month earlier, so a new model joins the comparison only in its second month. In this market quality arrives through new models, and each enters at a price close to those of the models it surpasses. The matched-model index therefore records little of the fall in the price of capability. A quality-adjusted index prices the capability itself and records the entry as a fall.</p>
+    <figure>
+      <video id="loop" autoplay muted loop playsinline poster="media/poster.jpg" width="1200" height="1200" aria-label="Three models enter with the same posted price and three, six and twelve units of capability. An index that follows each posted price stays at 100. An index that holds capability fixed steps down to 50 and then 25. The measured indices then fall by 7 percent and 40 percent a year.">
+        <source src="media/price-of-intelligence-loop.mp4" type="video/mp4">
+      </video>
+      <figcaption><b>Figure 1.</b> The first picture simplifies the two measures to three invented models and prices capability from the newest one. The second shows the measured indices, January 2025 = 100. <button type="button" class="play" data-for="loop">Pause</button></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="h2">
+  <h2 id="h2">What each index records when a model enters</h2>
+  <div class="body">
+    <p>Set the capability and the posted price of a second model. The first stays on sale at $6.</p>
+    <div class="controls">
+      <div class="step" role="group" aria-label="Capability of Model 2"><span>Capability of Model&nbsp;2</span>
+        <button type="button" data-what="n" data-by="-1" aria-label="One unit less">&minus;</button><output id="n" aria-live="polite">6</output><button type="button" data-what="n" data-by="1" aria-label="One unit more">+</button></div>
+      <div class="step" role="group" aria-label="Posted price of Model 2"><span>Posted price of Model&nbsp;2</span>
+        <button type="button" data-what="p" data-by="-1" aria-label="One dollar less">&minus;</button><output id="p" aria-live="polite">$6</output><button type="button" data-what="p" data-by="1" aria-label="One dollar more">+</button></div>
+    </div>
+    <figure>
+      <svg id="toy" role="img" aria-label=""></svg>
+      <figcaption><b>Figure 2.</b> An illustration. Each square is one unit of capability. <span id="toyline"></span> A quality-adjusted index estimates the price at fixed capability from all the models on sale.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="h3">
+  <h2 id="h3">The fall comes in steps, when models enter</h2>
+  <div class="body">
+    <p>Three months of entry carry 63% of the cumulative fall. In each of them, listings already on sale moved the index by 0.2% at most. From January to July 2026 the index does not fall.</p>
+    <figure>
+      <svg id="chart" role="img" aria-label=""></svg>
+      <div class="scrub"><label for="month">Month</label><input id="month" type="range" min="0" max="18" step="1" value="18"><output id="monthline" for="month" aria-live="polite"></output></div>
+      <figcaption><b>Figure 3.</b> Price indices for the models that both of our capability fits price, January 2025 = 100, from Figure 2 of the paper. Numbers mark the three largest monthly movements, with two of the models that entered in each. A model enters when the panel first prices it, which can be a month after its launch. The bar at the right carries the 95% interval of the annual rate over the eighteen months.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="h4">
+  <h2 id="h4">How much the method matters</h2>
+  <div class="body">
+    <p>Capability is an estimate, so the rate depends on how the index treats the error in it and on which benchmarks anchor the scale. Six anchors carry signs of possible contamination. Removing them leaves the ranking of models intact, at a rank correlation of 0.998, and slows the fall under all three treatments, clearly under two of them and uncertainly under the pre-specified one. All three intervals then include the matched-model rate. Agreement on rankings therefore says little about the distances between models, and a price index runs on those distances.</p>
+    <figure>
+      <svg id="forest" role="img" aria-label="Six estimates of the annual price change at fixed capability, each with its 95% interval."></svg>
+      <figcaption><b>Figure 4.</b> Annual change in price at fixed capability under three treatments of measurement error and two sets of anchor benchmarks, with 95% intervals. The larger dot is the pre-specified estimate, and the blue line marks the matched-model index at &minus;7%. Rates come from Table 1 of the paper, converted from logs.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="h5">
+  <h2 id="h5">Limits of the index</h2>
+  <div class="body cols">
+    <p><b>List prices.</b> The index follows posted prices. Enterprise agreements, committed-use discounts and batch tiers stay out of sight.</p>
+    <p><b>No weights.</b> All indices are unweighted, because public sources give no record of spending over the whole window.</p>
+    <p><b>The window.</b> We ended it in July 2026 after we had seen August, the only month priced from a live source. With August the annual fall is about 52%, with a 95% interval from 27% to 67%.</p>
+    <p><b>Finished work.</b> For the price of a completed task, all twelve intervals span zero, so the data do not establish a fall.</p>
+    <p><b>Other media.</b> The panel covers text and code sold through APIs. Images, audio and video lie outside it.</p>
+  </div>
+</section>
+
+<section id="cite" aria-labelledby="h6">
+  <h2 id="h6">Paper, data and citation</h2>
+  <div class="body">
+    <ul class="links">
+      <li><a href="https://arxiv.org/abs/2608.29843">Paper</a> on arXiv, 2608.29843</li>
+      <li><a href="https://doi.org/10.5281/zenodo.22177190">Data and code</a> on Zenodo</li>
+      <li><a href="https://huggingface.co/datasets/louisyzhu/price-of-intelligence">Dataset</a> on Hugging Face</li>
+    </ul>
+    <p>An earlier version was accepted at the NeurIPS 2026 Workshop on Economics for Machine Learning.</p>
+    <pre id="bib" tabindex="0">@misc{zhu2026price,
+  title = {The Price of Intelligence: A Quality-Adjusted Price Index for {AI} Services},
+  author = {Zhu, Louis Yiven},
+  year = {2026},
+  eprint = {2608.29843},
+  archivePrefix = {arXiv},
+  primaryClass = {econ.GN}
+}</pre>
+    <button type="button" class="copy" data-copy="bib">Copy BibTeX</button>
+  </div>
+</section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
